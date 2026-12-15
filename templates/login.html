@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="glass-card p-4 p-md-5 w-100" style="max-width: 480px; border-color: rgba(16, 185, 129, 0.45);">
+        <div class="glass-card-glow"></div>
+
+        <div class="text-center mb-4">
+            <span class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.45);">
+                <i class="bi bi-shield-lock-fill text-success fs-3"></i>
+            </span>
+            <h3 class="fw-bold text-white mb-1" style="font-family: var(--font-heading);">Inspector Access</h3>
+            <p class="text-dim small">Sign in to access deep learning detection & audit reports</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login', next=request.args.get('next')) }}">
+            <div class="mb-3">
+                <label class="form-label text-white small fw-bold">Username or Email</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-success">
+                        <i class="bi bi-person-fill"></i>
+                    </span>
+                    <input type="text" name="username_or_email" class="form-control cyber-input" placeholder="e.g. demo_inspector" required autofocus>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label text-white small fw-bold">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-success">
+                        <i class="bi bi-key-fill"></i>
+                    </span>
+                    <input type="password" id="loginPassword" name="password" class="form-control cyber-input" placeholder="••••••••" required>
+                    <button class="btn btn-outline-secondary border-secondary text-dim" type="button" onclick="togglePasswordVisibility('loginPassword', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-cyber-primary w-100 justify-content-center py-2 mt-2 mb-3">
+                <i class="bi bi-box-arrow-in-right"></i> Authenticate & Enter
+            </button>
+        </form>
+
+        <!-- Quick Demo Credentials Box -->
+        <div class="p-3 rounded-3 mb-3" style="background: #23232c; border: 1px dashed rgba(16, 185, 129, 0.4);">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-info-circle-fill text-success small"></i>
+                <span class="text-success small fw-bold">Quick Demo Account</span>
+            </div>
+            <div class="text-white small">
+                Username: <code class="text-success fw-bold">demo_inspector</code><br>
+                Password: <code class="text-success fw-bold">admin123</code>
+            </div>
+        </div>
+
+        <div class="text-center pt-2 border-top border-secondary border-opacity-25">
+            <span class="text-dim small">Don't have an inspector account?</span>
+            <a href="{{ url_for('register') }}" class="text-success fw-bold small text-decoration-none ms-1">Register Now</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+</script>
+{% endblock %}

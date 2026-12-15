@@ -1,0 +1,446 @@
+/* ==========================================================================
+   Real-Time Road Damage Detection and Classification Using Deep Learning
+   Theme: Deep Cyber Purple / Violet & Obsidian High-Contrast Industrial AI
+   Ultra-High Contrast Typography (Crisp Pure White & Radiant Lavender)
+   ========================================================================== */
+
+:root {
+  /* Deep Cyber Purple / Violet Obsidian Palette */
+  --bg-primary: #0a0614;
+  --bg-secondary: #130a24;
+  --bg-tertiary: #1c1033;
+  
+  --card-bg: rgba(22, 14, 42, 0.94);
+  --card-border: rgba(168, 85, 247, 0.35);
+  --card-hover-border: rgba(217, 70, 239, 0.85);
+  
+  /* Vibrant Accents */
+  --neon-purple: #a855f7;
+  --neon-violet: #8b5cf6;
+  --neon-magenta: #d946ef;
+  --neon-fuchsia: #e879f9;
+  --neon-emerald: #10b981;
+  --neon-mint: #34d399;
+  --neon-amber: #f59e0b;
+  --neon-gold: #fbbf24;
+  --neon-rose: #ef4444;
+  --neon-cyan: #06b6d4;
+  
+  /* Ultra-Clear High-Contrast Text Colors (100% VISIBLE, NO DIM TEXT) */
+  --text-pure-white: #ffffff;
+  --text-main: #ffffff;
+  --text-body: #ffffff;
+  --text-muted: #f3e8ff;
+  --text-dim: #e9d5ff;
+  
+  --font-heading: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html[data-bs-theme="dark"] body, body {
+  background-color: var(--bg-primary);
+  color: var(--text-pure-white);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Ensure ALL paragraph, subtitle, and descriptive sentences are 100% visible and bright */
+p, .text-muted, .text-dim, .text-body, span.text-muted, small.text-muted, .text-sentence {
+  color: #ffffff !important;
+  font-weight: 500 !important;
+  opacity: 1 !important;
+}
+
+small {
+  color: #f3e8ff !important;
+  font-weight: 500 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #ffffff !important;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 3D Animated Background Canvas */
+#road-grid-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.45);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-magenta);
+}
+
+/* ----------------- High-Contrast Navigation ----------------- */
+.cyber-navbar {
+  background: rgba(15, 9, 28, 0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.7);
+}
+
+.nav-brand-title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: #ffffff !important;
+  text-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+}
+
+.nav-brand-sub {
+  color: #d946ef !important;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+.nav-link-custom {
+  color: #f3e8ff !important;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.55rem 1rem !important;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+.nav-link-custom:hover, .nav-link-custom.active {
+  color: #ffffff !important;
+  background: rgba(168, 85, 247, 0.25);
+  border: 1px solid rgba(168, 85, 247, 0.65);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.45);
+}
+
+/* ----------------- High-Contrast Glassmorphic Cards ----------------- */
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.08);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--card-hover-border);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75), 0 0 25px rgba(217, 70, 239, 0.2);
+}
+
+/* ----------------- Cyber Badges ----------------- */
+.cyber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 30px;
+}
+
+.cyber-badge-emerald {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.6);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+}
+
+.cyber-badge-amber {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24 !important;
+  border: 1px solid rgba(245, 158, 11, 0.6);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+}
+
+.cyber-badge-purple {
+  background: rgba(168, 85, 247, 0.25);
+  color: #e879f9 !important;
+  border: 1px solid rgba(168, 85, 247, 0.65);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+}
+
+.cyber-badge-red {
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171 !important;
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+}
+
+.cyber-badge-cyan {
+  background: rgba(6, 182, 212, 0.22);
+  color: #22d3ee !important;
+  border: 1px solid rgba(6, 182, 212, 0.6);
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
+}
+
+/* ----------------- Cyber Buttons ----------------- */
+.btn-cyber-primary {
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  padding: 0.65rem 1.45rem;
+  border-radius: 10px;
+  border: 1px solid #c084fc !important;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-cyber-primary:hover {
+  background: linear-gradient(135deg, #c084fc 0%, #9333ea 100%) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(217, 70, 239, 0.65);
+  color: #ffffff !important;
+}
+
+.btn-cyber-secondary {
+  background: rgba(30, 20, 56, 0.9) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  padding: 0.65rem 1.4rem;
+  border-radius: 10px;
+  border: 1px solid rgba(168, 85, 247, 0.45) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-cyber-secondary:hover {
+  background: rgba(45, 30, 82, 0.95) !important;
+  border-color: var(--neon-magenta) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+}
+
+/* ----------------- Stat Boxes ----------------- */
+.stat-box {
+  background: rgba(26, 17, 50, 0.92);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 14px;
+  padding: 1.25rem 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.stat-box:hover {
+  border-color: var(--neon-magenta);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(168, 85, 247, 0.2);
+}
+
+.stat-number {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.stat-label {
+  color: #f3e8ff !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ----------------- Tables: Strictly Dark Transparent (NO WHITE BACKGROUND) ----------------- */
+table, .table, .table-dark, .table > :not(caption) > * > * {
+  background-color: transparent !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(168, 85, 247, 0.2) !important;
+}
+
+.table-hover tbody tr:hover td {
+  background-color: rgba(168, 85, 247, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* ----------------- Confusion Matrix Heatmap Table ----------------- */
+#confusionMatrixTable {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+#confusionMatrixTable td, #confusionMatrixTable th {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.matrix-cell {
+  transition: all 0.2s ease;
+  user-select: none;
+  font-weight: 700 !important;
+  border-radius: 8px;
+}
+
+.matrix-cell:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.7);
+  z-index: 2;
+}
+
+/* ----------------- Damage Cards (Detectable Classes) ----------------- */
+.damage-card {
+  border-radius: 14px;
+  padding: 1.35rem;
+  background: rgba(26, 17, 50, 0.95);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s ease;
+}
+
+.damage-card:hover {
+  transform: translateY(-4px);
+  background: rgba(38, 25, 72, 0.98);
+  border-color: var(--neon-magenta);
+  box-shadow: 0 12px 30px rgba(168, 85, 247, 0.35);
+}
+
+.damage-card p {
+  color: #ffffff !important;
+  font-weight: 500 !important;
+  font-size: 0.92rem !important;
+  line-height: 1.55 !important;
+  opacity: 1 !important;
+}
+
+.damage-pill-alligator { border-left: 5px solid var(--neon-purple); }
+.damage-pill-block { border-left: 5px solid var(--neon-cyan); }
+.damage-pill-longitudinal { border-left: 5px solid var(--neon-emerald); }
+.damage-pill-transversal { border-left: 5px solid var(--neon-amber); }
+.damage-pill-pothole { border-left: 5px solid var(--neon-rose); }
+
+/* ----------------- Radar Spinner & Laser Scan ----------------- */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(12, 8, 24, 0.96);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.radar-spinner-container {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid;
+}
+
+.radar-circle-1 { width: 120px; height: 120px; border-color: rgba(168, 85, 247, 0.4); }
+.radar-circle-2 { width: 80px; height: 80px; border-color: rgba(217, 70, 239, 0.45); }
+.radar-circle-3 { width: 40px; height: 40px; border-color: rgba(16, 185, 129, 0.75); }
+
+.radar-sweep {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(168, 85, 247, 0.6) 0deg, transparent 90deg, transparent 360deg);
+  animation: radar-rotate 1.8s linear infinite;
+}
+
+@keyframes radar-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.scan-laser-line {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e879f9, transparent);
+  box-shadow: 0 0 14px #a855f7;
+  animation: laser-sweep 2s ease-in-out infinite alternate;
+}
+
+@keyframes laser-sweep {
+  0% { top: 0%; opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { top: 100%; opacity: 0.3; }
+}
+
+.loading-steps-list {
+  list-style: none;
+  padding: 0;
+  max-width: 380px;
+  width: 100%;
+}
+
+.loading-step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  color: #e9d5ff;
+  margin-bottom: 0.45rem;
+  transition: all 0.3s ease;
+}
+
+.loading-step-item.active {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+.loading-step-item.active i {
+  color: var(--neon-magenta);
+}

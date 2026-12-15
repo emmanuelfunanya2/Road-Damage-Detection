@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+
+{% block title %}Live Camera Inspection - {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header Banner -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="cyber-badge cyber-badge-emerald mb-1">
+                <i class="bi bi-camera-video-fill"></i> Real-Time Optical Viewfinder
+            </span>
+            <h2 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                Live Web Camera Road Damage Scanner
+            </h2>
+            <p class="text-white small mb-0" style="color: #f4f4f6 !important;">
+                Continuous deep neural detection & real-time bounding box tracking for pavement distresses
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('upload_image') }}" class="btn btn-cyber-secondary py-2 px-3 text-decoration-none">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i> Upload Image Mode
+            </a>
+        </div>
+    </div>
+
+    <!-- Layout: Single Camera on Left, Pure Results on Right -->
+    <div class="row g-4 mb-4">
+        <!-- Left: Single Live Camera Feed & Control -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                            <i class="bi bi-broadcast text-danger me-2"></i>Optical Camera Feed
+                        </h5>
+                    </div>
+                    <span class="badge bg-danger py-1 px-3" id="cameraStatusBadge">STANDBY / OFFLINE</span>
+                </div>
+
+                <!-- Video Viewfinder Container with Live AR Bounding Box Canvas (No Crosshairs / No Camera Grid) -->
+                <div class="camera-container mb-3 position-relative flex-grow-1 d-flex align-items-center justify-content-center" style="min-height: 420px; background: #0c0817; border-radius: 12px; overflow: hidden; border: 1px solid rgba(168, 85, 247, 0.35);">
+                    <video id="webcamVideo" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover;"></video>
+                    <!-- Augmented Reality Bounding Box Overlay Canvas directly on top of video -->
+                    <canvas id="arOverlayCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5;"></canvas>
+                    <canvas id="captureCanvas" class="d-none"></canvas>
+
+                    <!-- Real-Time Status Pill on Camera Feed -->
+                    <span class="badge bg-success text-white position-absolute top-0 end-0 m-3 pulse-glow" id="autoScanPill" style="display: none; font-size: 0.8rem; z-index: 6;">
+                        ● LIVE AI STREAMING
+                    </span>
+
+                    <!-- Placeholder when camera is inactive -->
+                    <div id="cameraOffPlaceholder" class="text-center p-4" style="position: absolute; z-index: 7;">
+                        <i class="bi bi-camera-video text-white display-3 mb-3 d-block opacity-75"></i>
+                        <h5 class="text-white fw-bold mb-2">Camera Inactive</h5>
+                        <p class="text-white small mb-3" style="color: #cbd5e1 !important; max-width: 320px;">
+                            Click below to grant camera access and activate real-time pavement damage scanning.
+                        </p>
+                        <button type="button" class="btn-cyber-primary py-2 px-4 fw-bold" onclick="toggleCamera()">
+                            <i class="bi bi-play-circle-fill me-1"></i> Activate Web Camera
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Single Clean Camera Toggle Action Button -->
+                <div class="mb-3">
+                    <button type="button" class="btn-cyber-primary w-100 justify-content-center py-2 px-4 fw-bold fs-6" id="btnToggleCamera" onclick="toggleCamera()">
+                        <i class="bi bi-play-circle-fill me-2" id="btnToggleCameraIcon"></i>
+                        <span id="btnToggleCameraText">Activate Web Camera</span>
+                    </button>
+                </div>
+
+                <!-- Automatic Backend Calibration & Sync Status -->
+                <div class="p-3 rounded-3" style="background: rgba(26, 17, 50, 0.95); border: 1px solid rgba(168, 85, 247, 0.45);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-white small fw-bold d-block">
+                                <i class="bi bi-cpu text-purple me-1" style="color: #c084fc;"></i> Dynamic Backend Calibration
+                            </span>
+                            <small class="text-white" style="font-size: 0.82rem; color: #f3e8ff !important;" id="liveThresholdIndicator">
+                                Backend automatically tunes confidence threshold & suppresses indoor noise
+                            </small>
+                        </div>
+                        <span class="badge bg-dark border border-secondary text-white" id="liveFpsBadge" style="font-size: 0.74rem;">
+                            Adaptive In-Memory
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right: Real-Time Detection Findings Panel (Pure Results Alone) -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column position-relative" id="resultsCard">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                        <i class="bi bi-clipboard2-pulse text-success me-2"></i>Live Inspection Results
+                    </h5>
+                    <div id="severityBadgeContainer">
+                        <span class="cyber-badge cyber-badge-emerald" id="liveStatusBadge">STANDBY</span>
+                    </div>
+                </div>
+
+                <!-- Live Scanning Pulse Bar -->
+                <div id="liveScanningBar" class="p-2 px-3 rounded-3 mb-3 d-none align-items-center justify-content-between" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4);">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="spinner-grow spinner-grow-sm text-success" role="status"></span>
+                        <span class="text-white small fw-bold">Live AI Stream Active</span>
+                    </div>
+                    <span class="badge bg-dark text-success border border-success" id="liveScanLatency">Inference: 0ms | In-Memory</span>
+                </div>
+
+                <!-- Empty State before camera is active -->
+                <div id="emptyState" class="text-center py-5 my-auto">
+                    <i class="bi bi-webcam text-white display-4 mb-3 d-block opacity-50"></i>
+                    <h5 class="text-white fw-bold mb-1">Awaiting Camera Stream</h5>
+                    <p class="text-white small mx-auto" style="max-width: 380px; color: #cbd5e1 !important;">
+                        Click <b>Activate Web Camera</b> on the left. The deep learning model will continuously scan the road surface in real-time, displaying distress classifications and counts here.
+                    </p>
+                </div>
+
+                <!-- Detection Result Content (Pure Findings Alone, No Duplicate Camera) -->
+                <div id="detectionContent" class="d-none flex-grow-1 d-flex flex-column">
+
+                    <!-- Section Title -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-white fw-bold small text-uppercase" style="letter-spacing: 0.5px; color: #e9d5ff !important;">
+                            <i class="bi bi-grid-3x3-gap-fill text-purple me-1" style="color: #c084fc;"></i> Class-Wise Distress Distribution
+                        </span>
+                        <span class="badge bg-dark border border-secondary text-white" id="totalDistressPill" style="font-size: 0.75rem;">
+                            0 Total Defects
+                        </span>
+                    </div>
+
+                    <!-- Defect Count Badges (Sequential Order: Class 0 to 4) -->
+                    <div class="row g-2 mb-3" id="damageCountsRow">
+                        <!-- Populated dynamically in exact sequential order -->
+                    </div>
+
+                    <!-- Engineering Recommendation Box -->
+                    <div class="p-3 rounded-3 mb-3" id="recommendationBox" style="background: #1e1338; border-left: 5px solid var(--neon-emerald); border: 1px solid rgba(168, 85, 247, 0.35);">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-tools text-purple" style="color: #c084fc;"></i>
+                            <h6 class="text-white fw-bold mb-0">Engineering Assessment & Action Plan</h6>
+                        </div>
+                        <p class="text-white small mb-0" id="recText" style="color: #f4f4f6 !important;">
+                            Scanning pavement surface...
+                        </p>
+                    </div>
+
+                    <!-- Telemetry Details Table -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-white fw-bold small text-uppercase" style="letter-spacing: 0.5px; color: #e9d5ff !important;">
+                            <i class="bi bi-card-checklist text-purple me-1" style="color: #c084fc;"></i> Detected Distress Telemetry
+                        </span>
+                    </div>
+                    <div class="table-responsive flex-grow-1" style="max-height: 220px; overflow-y: auto;">
+                        <table class="table table-dark table-hover small mb-0 align-middle">
+                            <thead>
+                                <tr class="text-white" style="border-bottom: 1px solid rgba(168, 85, 247, 0.3); background: rgba(30, 19, 56, 0.9);">
+                                    <th style="width: 45px;">#</th>
+                                    <th>Distress Class</th>
+                                    <th>Confidence</th>
+                                    <th>Bounding Box [x1, y1, x2, y2]</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detectionsTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center text-white py-3" style="color: #cbd5e1 !important;">
+                                        Surface clear. No distresses detected in current frame.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Camera Controller Script (In-Memory Streaming, Adaptive Chained Loop, No Disk Storage) -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const webcamVideo = document.getElementById('webcamVideo');
+    const captureCanvas = document.getElementById('captureCanvas');
+    const arOverlayCanvas = document.getElementById('arOverlayCanvas');
+    const btnToggleCamera = document.getElementById('btnToggleCamera');
+    const btnToggleCameraIcon = document.getElementById('btnToggleCameraIcon');
+    const btnToggleCameraText = document.getElementById('btnToggleCameraText');
+    const cameraStatusBadge = document.getElementById('cameraStatusBadge');
+    const autoScanPill = document.getElementById('autoScanPill');
+    const cameraOffPlaceholder = document.getElementById('cameraOffPlaceholder');
+    const liveScanningBar = document.getElementById('liveScanningBar');
+    const liveScanLatency = document.getElementById('liveScanLatency');
+    const liveThresholdIndicator = document.getElementById('liveThresholdIndicator');
+
+    const emptyState = document.getElementById('emptyState');
+    const detectionContent = document.getElementById('detectionContent');
+    const severityBadgeContainer = document.getElementById('severityBadgeContainer');
+    const damageCountsRow = document.getElementById('damageCountsRow');
+    const totalDistressPill = document.getElementById('totalDistressPill');
+    const recText = document.getElementById('recText');
+    const recommendationBox = document.getElementById('recommendationBox');
+    const detectionsTableBody = document.getElementById('detectionsTableBody');
+
+    // Canonical classes in sequential order (0 to 4)
+    const ORDERED_CLASSES = [
+        { id: 0, name: "Alligator", label: "Alligator Crack", color: "#A855F7" },
+        { id: 1, name: "Block", label: "Block Crack", color: "#06B6D4" },
+        { id: 2, name: "Longitudinal", label: "Longitudinal Crack", color: "#10B981" },
+        { id: 3, name: "Transversal", label: "Transversal Crack", color: "#F59E0B" },
+        { id: 4, name: "Pot Hole", label: "Pot Hole", color: "#EF4444" }
+    ];
+
+    let streamInstance = null;
+    let cameraActive = false;
+    let isProcessing = false;
+    let frameLoopTimer = null;
+
+    // Toggle Camera function
+    window.toggleCamera = async function () {
+        if (cameraActive) {
+            stopWebcam();
+        } else {
+            await startWebcam();
+        }
+    };
+
+    // 1. Start Camera
+    async function startWebcam() {
+        try {
+            streamInstance = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    facingMode: 'environment' // Preferred for mobile / inspection cameras
+                },
+                audio: false
+            });
+
+            webcamVideo.srcObject = streamInstance;
+
+            webcamVideo.onloadedmetadata = () => {
+                webcamVideo.play();
+                cameraActive = true;
+                cameraOffPlaceholder.classList.add('d-none');
+                cameraStatusBadge.textContent = 'ONLINE / STREAMING';
+                cameraStatusBadge.className = 'badge bg-success pulse-glow py-1 px-3';
+                autoScanPill.style.display = 'block';
+
+                // Update Toggle Button to Stop
+                btnToggleCamera.className = 'btn btn-outline-danger w-100 justify-content-center py-2 px-4 fw-bold fs-6';
+                btnToggleCameraIcon.className = 'bi bi-stop-circle-fill me-2';
+                btnToggleCameraText.textContent = 'Stop Camera';
+
+                liveScanningBar.classList.remove('d-none');
+                liveScanningBar.classList.add('d-flex');
+
+                emptyState.classList.add('d-none');
+                detectionContent.classList.remove('d-none');
+
+                // Adjust AR canvas to match video display
+                syncCanvasDimensions();
+
+                // Initialize empty counts row
+                renderCounts({});
+
+                // Start adaptive detection chain
+                sendFrameForDetection();
+            };
+
+        } catch (err) {
+            console.error('Camera Error:', err);
+            alert('Camera could not be accessed: ' + err.message + '\nPlease check camera permissions in your browser.');
+        }
+    }
+
+    // 2. Stop Camera
+    function stopWebcam() {
+        cameraActive = false;
+        if (frameLoopTimer) {
+            clearTimeout(frameLoopTimer);
+            frameLoopTimer = null;
+        }
+
+        if (streamInstance) {
+            streamInstance.getTracks().forEach(t => t.stop());
+            streamInstance = null;
+        }
+        webcamVideo.srcObject = null;
+
+        clearArOverlay();
+        cameraOffPlaceholder.classList.remove('d-none');
+        cameraStatusBadge.textContent = 'STANDBY / OFFLINE';
+        cameraStatusBadge.className = 'badge bg-danger py-1 px-3';
+        autoScanPill.style.display = 'none';
+
+        // Reset Toggle Button
+        btnToggleCamera.className = 'btn-cyber-primary w-100 justify-content-center py-2 px-4 fw-bold fs-6';
+        btnToggleCameraIcon.className = 'bi bi-play-circle-fill me-2';
+        btnToggleCameraText.textContent = 'Activate Web Camera';
+
+        liveScanningBar.classList.add('d-none');
+        liveScanningBar.classList.remove('d-flex');
+    }
+
+    function syncCanvasDimensions() {
+        arOverlayCanvas.width = webcamVideo.clientWidth || 640;
+        arOverlayCanvas.height = webcamVideo.clientHeight || 480;
+    }
+
+    window.addEventListener('resize', syncCanvasDimensions);
+
+    // 3. Fast In-Memory Frame Capture
+    function captureBase64() {
+        const vw = webcamVideo.videoWidth || webcamVideo.clientWidth;
+        const vh = webcamVideo.videoHeight || webcamVideo.clientHeight;
+        if (!vw || !vh) return null;
+
+        // Downscale to max 640 for rapid CPU inference
+        const maxDim = 640;
+        let scale = 1.0;
+        if (Math.max(vw, vh) > maxDim) {
+            scale = maxDim / Math.max(vw, vh);
+        }
+        const tw = Math.round(vw * scale);
+        const th = Math.round(vh * scale);
+
+        captureCanvas.width = tw;
+        captureCanvas.height = th;
+        const ctx = captureCanvas.getContext('2d');
+        ctx.drawImage(webcamVideo, 0, 0, tw, th);
+        return captureCanvas.toDataURL('image/jpeg', 0.80);
+    }
+
+    // 4. Adaptive Chained Inference Loop (No frame stacking, zero lag)
+    async function sendFrameForDetection() {
+        if (!cameraActive) return;
+        if (isProcessing) return;
+
+        const frameData = captureBase64();
+        if (!frameData) {
+            if (cameraActive) {
+                frameLoopTimer = setTimeout(sendFrameForDetection, 250);
+            }
+            return;
+        }
+
+        isProcessing = true;
+        const startTime = performance.now();
+
+        try {
+            const res = await fetch('/api/predict-webcam', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    image: frameData,
+                    conf_threshold: 'auto',
+                    use_clahe: true
+                })
+            });
+
+            const data = await res.json();
+            const latency = Math.round(performance.now() - startTime);
+
+            if (data.threshold_meta) {
+                liveThresholdIndicator.textContent = `Auto-Fitted Threshold: ${data.threshold_meta.applied_threshold} (${data.threshold_meta.reason})`;
+            }
+
+            liveScanLatency.textContent = `Inference: ${latency}ms | Auto Threshold: ${data.threshold_meta ? data.threshold_meta.applied_threshold : '0.35'}`;
+
+            if (data.success && cameraActive) {
+                renderResults(data);
+                drawArBoundingBoxes(data.detections);
+            }
+        } catch (err) {
+            console.error('Inference error:', err);
+        } finally {
+            isProcessing = false;
+            // Adaptive chaining: wait 250ms AFTER response before grabbing next frame
+            // This guarantees zero queue lag and ultra-responsive live detection
+            if (cameraActive) {
+                frameLoopTimer = setTimeout(sendFrameForDetection, 250);
+            }
+        }
+    }
+
+    // 5. Draw Bounding Boxes directly over video via AR Canvas
+    function drawArBoundingBoxes(detections) {
+        syncCanvasDimensions();
+        const ctx = arOverlayCanvas.getContext('2d');
+        ctx.clearRect(0, 0, arOverlayCanvas.width, arOverlayCanvas.height);
+
+        if (!detections || detections.length === 0) return;
+
+        // Bounding boxes coordinates returned are scaled to the captured canvas
+        const scaleX = arOverlayCanvas.width / (captureCanvas.width || webcamVideo.videoWidth || 1);
+        const scaleY = arOverlayCanvas.height / (captureCanvas.height || webcamVideo.videoHeight || 1);
+
+        detections.forEach(det => {
+            const [x1, y1, x2, y2] = det.bbox;
+            const sx1 = x1 * scaleX;
+            const sy1 = y1 * scaleY;
+            const sx2 = x2 * scaleX;
+            const sy2 = y2 * scaleY;
+            const w = sx2 - sx1;
+            const h = sy2 - sy1;
+
+            const boxColor = det.color_hex || '#10B981';
+
+            // Semi-transparent box fill
+            ctx.fillStyle = boxColor + '22';
+            ctx.fillRect(sx1, sy1, w, h);
+
+            // Bounding box outline
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = boxColor;
+            ctx.strokeRect(sx1, sy1, w, h);
+
+            // High-tech corner accents
+            const cornerLen = Math.min(18, Math.max(6, w * 0.18, h * 0.18));
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = boxColor;
+            // Top-left
+            ctx.beginPath();
+            ctx.moveTo(sx1, sy1 + cornerLen);
+            ctx.lineTo(sx1, sy1);
+            ctx.lineTo(sx1 + cornerLen, sy1);
+            ctx.stroke();
+            // Top-right
+            ctx.beginPath();
+            ctx.moveTo(sx2 - cornerLen, sy1);
+            ctx.lineTo(sx2, sy1);
+            ctx.lineTo(sx2, sy1 + cornerLen);
+            ctx.stroke();
+            // Bottom-left
+            ctx.beginPath();
+            ctx.moveTo(sx1, sy2 - cornerLen);
+            ctx.lineTo(sx1, sy2);
+            ctx.lineTo(sx1 + cornerLen, sy2);
+            ctx.stroke();
+            // Bottom-right
+            ctx.beginPath();
+            ctx.moveTo(sx2 - cornerLen, sy2);
+            ctx.lineTo(sx2, sy2);
+            ctx.lineTo(sx2, sy2 - cornerLen);
+            ctx.stroke();
+
+            // Contrast label badge
+            const label = `${det.class_name} ${det.confidence_pct}%`;
+            ctx.font = 'bold 12px Inter, system-ui, sans-serif';
+            const textWidth = ctx.measureText(label).width;
+            const badgeHeight = 22;
+            const badgeY = Math.max(0, sy1 - badgeHeight);
+
+            ctx.fillStyle = '#120a22';
+            ctx.fillRect(sx1, badgeY, textWidth + 14, badgeHeight);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = boxColor;
+            ctx.strokeRect(sx1, badgeY, textWidth + 14, badgeHeight);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(label, sx1 + 7, badgeY + 15);
+        });
+    }
+
+    function clearArOverlay() {
+        const ctx = arOverlayCanvas.getContext('2d');
+        ctx.clearRect(0, 0, arOverlayCanvas.width, arOverlayCanvas.height);
+    }
+
+    // 6. Render Defect Count Cards in exact sequential order (Class 0 to 4)
+    function renderCounts(counts) {
+        damageCountsRow.innerHTML = '';
+        ORDERED_CLASSES.forEach(cls => {
+            const cnt = counts[cls.name] || 0;
+            const col = document.createElement('div');
+            col.className = 'col-sm-4 col-6';
+            col.innerHTML = `
+                <div class="p-2 rounded-3 text-center" style="background: #1a1030; border: 1px solid ${cls.color}55; border-top: 3px solid ${cls.color}; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge" style="background: ${cls.color}25; color: ${cls.color}; font-size: 0.65rem; border: 1px solid ${cls.color}66;">CLASS ${cls.id}</span>
+                        <span class="badge ${cnt > 0 ? 'bg-danger' : 'bg-secondary'} rounded-pill" style="font-size: 0.65rem;">${cnt > 0 ? 'ACTIVE' : 'CLEAR'}</span>
+                    </div>
+                    <small class="d-block text-truncate fw-bold" style="font-size: 0.76rem; color: #f3e8ff !important;" title="${cls.label}">${cls.label}</small>
+                    <span class="fs-4 fw-bold ${cnt > 0 ? 'text-white' : 'text-secondary'}">${cnt}</span>
+                </div>
+            `;
+            damageCountsRow.appendChild(col);
+        });
+    }
+
+    // 7. Render Pure Findings Panel
+    function renderResults(data) {
+        // Severity Badge
+        let sevClass = 'cyber-badge-emerald';
+        let sevBorder = 'var(--neon-emerald)';
+        if (data.severity.includes('CRITICAL')) {
+            sevClass = 'cyber-badge-red';
+            sevBorder = '#ef4444';
+        } else if (data.severity.includes('HIGH')) {
+            sevClass = 'cyber-badge-amber';
+            sevBorder = '#f59e0b';
+        } else if (data.severity.includes('MODERATE')) {
+            sevClass = 'cyber-badge-purple';
+            sevBorder = '#a855f7';
+        }
+
+        severityBadgeContainer.innerHTML = `<span class="cyber-badge ${sevClass} fs-6">${data.severity} (${data.total_damages} DEFECTS)</span>`;
+        totalDistressPill.textContent = `${data.total_damages} Total Defects`;
+
+        // Update recommendation
+        recText.textContent = data.recommendation;
+        recommendationBox.style.borderLeftColor = sevBorder;
+
+        // Update 5 Defect Count Badges
+        renderCounts(data.damage_counts || {});
+
+        // Update Telemetry Table
+        detectionsTableBody.innerHTML = '';
+        if (data.detections && data.detections.length > 0) {
+            data.detections.forEach((det, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="text-white fw-bold">${idx + 1}</td>
+                    <td>
+                        <span class="badge" style="background: ${det.color_hex}25; color: ${det.color_hex}; border: 1px solid ${det.color_hex}; font-size: 0.78rem;">
+                            ${det.class_name}
+                        </span>
+                    </td>
+                    <td class="fw-bold text-white">${det.confidence_pct}%</td>
+                    <td class="text-white" style="font-family: monospace; font-size: 0.8rem; color: #f4f4f6 !important;">
+                        [${det.bbox.join(', ')}]
+                    </td>
+                `;
+                detectionsTableBody.appendChild(tr);
+            });
+        } else {
+            detectionsTableBody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center text-white py-3" style="color: #cbd5e1 !important;">
+                        Surface clear. No distresses detected in current frame.
+                    </td>
+                </tr>
+            `;
+        }
+    }
+});
+</script>
+{% endblock %}

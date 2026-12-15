@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Home - {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Hero Section -->
+    <section class="py-5 text-center position-relative">
+        <div class="glass-card p-4 p-md-5 mx-auto" style="max-width: 1080px; border-color: rgba(16, 185, 129, 0.4);">
+            <div class="glass-card-glow"></div>
+            
+            <span class="cyber-badge cyber-badge-emerald mb-3 px-3 py-1">
+                <i class="bi bi-cpu-fill"></i> Proposed Next-Gen Infrastructure AI
+            </span>
+            
+            <h1 class="display-4 fw-bold mb-3 text-white" style="font-family: var(--font-heading); letter-spacing: -0.03em;">
+                <span>Real-Time Road Damage Detection and Classification</span>
+                <span class="d-block fs-3 mt-2 text-success fw-medium">
+                    Using Deep Learning
+                </span>
+            </h1>
+
+            <p class="lead text-muted mx-auto mb-4" style="max-width: 780px; font-size: 1.15rem; color: #d4d4d8 !important;">
+                An intelligent autonomous edge vision system designed for real-time localization, classification, and severity quantification of surface cracks and structural road distresses.
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+                <a href="{{ url_for('upload_image') }}" class="btn-cyber-primary text-decoration-none">
+                    <i class="bi bi-cloud-arrow-up-fill"></i> Upload Image Inspection
+                </a>
+                <a href="{{ url_for('live_camera') }}" class="btn-cyber-secondary text-decoration-none">
+                    <i class="bi bi-camera-video-fill"></i> Live Web Camera Scanner
+                </a>
+                <a href="{{ url_for('performance') }}" class="btn-cyber-secondary text-decoration-none">
+                    <i class="bi bi-speedometer2"></i> Model Performance
+                </a>
+                <a href="{{ url_for('charts') }}" class="btn-cyber-secondary text-decoration-none">
+                    <i class="bi bi-pie-chart-fill"></i> Dataset Analytics
+                </a>
+            </div>
+
+            <!-- Key Metric Stats Bar -->
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-white">{{ overall_map50 }}%</div>
+                        <div class="stat-label">Detection Accuracy (mAP50)</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-success">{{ overall_map }}%</div>
+                        <div class="stat-label">Strict COCO (mAP50-95)</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-warning">{{ recall_pct }}%</div>
+                        <div class="stat-label">Crack Recall Rate</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-white">{{ fps_t4 }} FPS</div>
+                        <div class="stat-label">Real-Time Inference</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Proposed Algorithm Section -->
+    <section class="py-5">
+        <div class="text-center mb-5">
+            <span class="cyber-badge cyber-badge-emerald mb-2">Technical Core</span>
+            <h2 class="fw-bold text-white" style="font-family: var(--font-heading);">Our Proposed Deep Learning Architecture</h2>
+            <p class="text-dim mx-auto" style="max-width: 650px;">
+                Engineered with high-resolution spatial feature heads, adaptive shadow normalization, and synthetic boundary blending to achieve superior accuracy in dynamic outdoor road environments.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-inline-flex p-3 rounded-4 mb-3" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4);">
+                        <i class="bi bi-layers-fill text-success fs-3"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-2">YOLO11-L Deep Backbone</h4>
+                    <p class="text-body small mb-0">
+                        Powered by 25.3M parameters and 86.8 GFLOPs with multi-scale Cross Stage Partial connections and C2PSA attention modules, resolving hairline cracks at 1024×1024 resolution.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-inline-flex p-3 rounded-4 mb-3" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4);">
+                        <i class="bi bi-brightness-high-fill text-warning fs-3"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-2">CLAHE Shadow Equalization</h4>
+                    <p class="text-body small mb-0">
+                        Applies Contrast Limited Adaptive Histogram Equalization in the LAB color space, dynamically balancing harsh direct sunlight glare and dark tree canopy shadow occlusions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-inline-flex p-3 rounded-4 mb-3" style="background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4);">
+                        <i class="bi bi-magic text-purple fs-3" style="color: #c084fc;"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-2">Feathered Copy-Paste Synthesis</h4>
+                    <p class="text-body small mb-0">
+                        Eliminates natural class distribution imbalance by injecting 192+ Gaussian-feathered synthetic pothole and block crack patches directly into the training corpus.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Classified Road Damage Types Showcase -->
+    <section class="py-5">
+        <div class="text-center mb-5">
+            <span class="cyber-badge cyber-badge-amber mb-2">Multi-Class Categorization</span>
+            <h2 class="fw-bold text-white" style="font-family: var(--font-heading);">Detectable Damage Categories</h2>
+            <p class="text-dim">High-precision recognition covering all major pavement failure modes.</p>
+        </div>
+
+        <div class="row g-3">
+            <!-- Class 0 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="damage-card damage-pill-alligator h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold text-white mb-0">Alligator Crack</h5>
+                        <span class="cyber-badge cyber-badge-purple">CLASS 0</span>
+                    </div>
+                    <p class="mb-0" style="color: #ffffff !important; font-weight: 500; font-size: 0.94rem; line-height: 1.55;">
+                        Series of interconnected structural fatigue fractures resembling reptile skin, indicating severe sub-base layer structural failure under repeated wheel loads.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Class 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="damage-card damage-pill-block h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold text-white mb-0">Block Crack</h5>
+                        <span class="cyber-badge cyber-badge-cyan">CLASS 1</span>
+                    </div>
+                    <p class="mb-0" style="color: #ffffff !important; font-weight: 500; font-size: 0.94rem; line-height: 1.55;">
+                        Large rectangular or square interconnected cracks dividing asphalt into blocks, caused by binder hardening and severe environmental temperature fluctuation.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Class 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="damage-card damage-pill-longitudinal h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold text-white mb-0">Longitudinal Crack</h5>
+                        <span class="cyber-badge cyber-badge-emerald">CLASS 2</span>
+                    </div>
+                    <p class="mb-0" style="color: #ffffff !important; font-weight: 500; font-size: 0.94rem; line-height: 1.55;">
+                        Continuous linear cracks running parallel to the roadway centerline, triggered by pavement fatigue, paving joint settlement, and heavy wheel path traffic.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Class 3 -->
+            <div class="col-md-6">
+                <div class="damage-card damage-pill-transversal h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold text-white mb-0">Transversal Crack</h5>
+                        <span class="cyber-badge cyber-badge-amber">CLASS 3</span>
+                    </div>
+                    <p class="mb-0" style="color: #ffffff !important; font-weight: 500; font-size: 0.94rem; line-height: 1.55;">
+                        Cracks running perpendicular to the pavement centerline alignment, typically initiated by asphalt shrinkage during seasonal low-temperature freeze cycles.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Class 4 -->
+            <div class="col-md-6">
+                <div class="damage-card damage-pill-pothole h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold text-white mb-0">Pot Hole (Cavity)</h5>
+                        <span class="cyber-badge cyber-badge-red">CLASS 4</span>
+                    </div>
+                    <p class="mb-0" style="color: #ffffff !important; font-weight: 500; font-size: 0.94rem; line-height: 1.55;">
+                        Critical bowl-shaped depressions and missing pavement aggregate resulting from water infiltration, freeze-thaw subgrade weakening, and high-impact traffic distress.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Operational Workflow -->
+    <section class="py-5">
+        <div class="glass-card p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-6">
+                    <span class="cyber-badge cyber-badge-emerald mb-2">Seamless Workflow</span>
+                    <h3 class="fw-bold text-white mb-3" style="font-family: var(--font-heading);">
+                        From Video Feed to Official Audit Report
+                    </h3>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="badge rounded-circle p-2 bg-purple text-white fw-bold" style="background: #a855f7;">1</span>
+                            <div>
+                                <h6 class="text-white mb-1 fw-bold">Upload Photo or Live Web Camera Feed</h6>
+                                <p class="small mb-0" style="color: #f3e8ff !important; font-weight: 500;">Upload high-res inspection images or stream real-time video via your connected camera.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="badge rounded-circle p-2 bg-purple text-white fw-bold" style="background: #a855f7;">2</span>
+                            <div>
+                                <h6 class="text-white mb-1 fw-bold">Backend Automatic Threshold Calibration</h6>
+                                <p class="small mb-0" style="color: #f3e8ff !important; font-weight: 500;">Backend automatically measures asphalt contrast and applies dynamic optimal thresholding per frame.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="badge rounded-circle p-2 bg-purple text-white fw-bold" style="background: #a855f7;">3</span>
+                            <div>
+                                <h6 class="text-white mb-1 fw-bold">Comprehensive Inspection Findings Report</h6>
+                                <p class="small mb-0" style="color: #f3e8ff !important; font-weight: 500;">Review bounding box telemetry, damage class frequencies, and prioritized maintenance protocols.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 text-center">
+                    <div class="p-3 rounded-4" style="background: rgba(22, 14, 42, 0.95); border: 1px solid rgba(168, 85, 247, 0.45); box-shadow: 0 0 25px rgba(168, 85, 247, 0.2);">
+                        <img src="{{ url_for('static', filename='images/val_batch0_pred.jpg') }}" class="img-fluid rounded-3 shadow" alt="Detection Preview" onerror="this.src='/static/samples/1351.jpg'">
+                        <small class="d-block mt-2 fw-bold" style="color: #e9d5ff !important;">Real-Time Multi-Scale Neural Vision Detection Overlay</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Image - {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header Banner -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="cyber-badge cyber-badge-emerald mb-1">
+                <i class="bi bi-cloud-arrow-up-fill"></i> Image Analysis Engine
+            </span>
+            <h2 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                Upload Road Image for AI Inspection
+            </h2>
+            <p class="text-white small mb-0" style="color: #f4f4f6 !important;">
+                Automated dynamic thresholding & CLAHE shadow equalization with multi-scale deep neural vision
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('live_camera') }}" class="btn btn-cyber-secondary py-2 px-3 text-decoration-none">
+                <i class="bi bi-camera-video-fill me-1"></i> Switch to Live Camera Mode
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10">
+            <div class="glass-card p-4 p-md-5 position-relative overflow-hidden">
+
+                <!-- Graphic Loading Overlay (Shows during AI inspection) -->
+                <div id="graphicLoadingOverlay" class="loading-overlay d-none">
+                    <div class="radar-spinner-container mb-3">
+                        <div class="radar-circle radar-circle-1"></div>
+                        <div class="radar-circle radar-circle-2"></div>
+                        <div class="radar-circle radar-circle-3"></div>
+                        <div class="radar-sweep"></div>
+                        <div class="scan-laser-line"></div>
+                    </div>
+
+                    <h3 class="text-white fw-bold mb-1" style="font-family: var(--font-heading);">
+                        Analyzing Road Surface Integrity
+                    </h3>
+                    <p class="text-success small mb-3 fw-bold">Deep Neural Multi-Scale Vision Scanning</p>
+
+                    <!-- Animated Diagnostic Steps -->
+                    <ul class="loading-steps-list mb-3">
+                        <li class="loading-step-item active" id="step1">
+                            <i class="bi bi-arrow-right-circle-fill"></i>
+                            <span class="text-white">Analyzing pavement luminance & shadow variance</span>
+                        </li>
+                        <li class="loading-step-item" id="step2">
+                            <i class="bi bi-circle"></i>
+                            <span class="text-white">Auto-fitting optimal confidence threshold in backend</span>
+                        </li>
+                        <li class="loading-step-item" id="step3">
+                            <i class="bi bi-circle"></i>
+                            <span class="text-white">Applying LAB CLAHE contrast equalization</span>
+                        </li>
+                        <li class="loading-step-item" id="step4">
+                            <i class="bi bi-circle"></i>
+                            <span class="text-white">Deep feature extraction across 5 distress categories</span>
+                        </li>
+                        <li class="loading-step-item" id="step5">
+                            <i class="bi bi-circle"></i>
+                            <span class="text-white">Compiling findings & redirecting to results page</span>
+                        </li>
+                    </ul>
+
+                    <div class="spinner-border text-success" role="status" style="width: 2rem; height: 2rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="row g-4 align-items-center">
+                        <!-- Dropzone & Selector -->
+                        <div class="col-md-7">
+                            <h5 class="fw-bold text-white mb-3" style="font-family: var(--font-heading);">
+                                <i class="bi bi-file-earmark-image text-success me-2"></i>Select Roadway Surface
+                            </h5>
+
+                            <!-- Drag & Drop Zone -->
+                            <div class="dropzone-area mb-3 text-center p-4 rounded-4" id="dropArea" onclick="document.getElementById('imageFileInput').click()" style="border: 2px dashed rgba(16, 185, 129, 0.5); cursor: pointer; background: rgba(23, 23, 29, 0.7); transition: all 0.3s ease;">
+                                <i class="bi bi-cloud-arrow-up display-3 text-success mb-2 d-block"></i>
+                                <h5 class="text-white mb-1 fw-bold">Click to browse or drop road image</h5>
+                                <p class="text-white small mb-2" style="color: #cbd5e1 !important;">
+                                    Supports high-res GoPro, vehicle camera, and mobile (.jpg, .png, .webp)
+                                </p>
+                                <span class="badge bg-dark border border-secondary text-white py-2 px-3" id="selectedFileName">No file selected</span>
+                                <input type="file" id="imageFileInput" name="image_file" accept="image/*" class="d-none">
+                            </div>
+
+                            <!-- Quick Pick From Benchmark Samples -->
+                            <div class="mb-3">
+                                <label class="text-white small fw-bold d-block mb-2">Or Quick-Select From Benchmark Samples:</label>
+                                <div class="d-flex flex-wrap gap-2" id="samplesContainer">
+                                    {% for s in samples %}
+                                        <button type="button" class="btn btn-sm btn-outline-secondary text-white py-1 px-3 sample-btn" data-sample="{{ s.name }}" style="font-size: 0.82rem; border-color: rgba(255, 255, 255, 0.2);">
+                                            <i class="bi bi-image me-1 text-success"></i>{{ s.name }}
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" name="sample_image" id="sampleInput">
+                            </div>
+                        </div>
+
+                        <!-- Preview Card -->
+                        <div class="col-md-5">
+                            <div class="p-3 rounded-4 h-100 d-flex flex-column align-items-center justify-content-center" style="background: #17171d; border: 1px solid rgba(255, 255, 255, 0.12); min-height: 280px;">
+                                <small class="text-white fw-bold mb-2" style="color: #cbd5e1 !important;">SURFACE PREVIEW</small>
+                                <div id="previewContainer" class="w-100 text-center d-flex align-items-center justify-content-center" style="height: 220px; overflow: hidden; border-radius: 8px;">
+                                    <div id="previewPlaceholder" class="text-center p-3">
+                                        <i class="bi bi-image text-white display-5 mb-2 d-block opacity-50"></i>
+                                        <small class="text-white" style="color: #94a3b8 !important;">Selected image preview will appear here</small>
+                                    </div>
+                                    <img id="imagePreview" src="" alt="Selected Road" class="img-fluid rounded d-none" style="max-height: 220px; object-fit: contain;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auto-Fit Calibration Status Card -->
+                    <div class="p-3 rounded-3 my-4" style="background: #23232c; border: 1px solid rgba(16, 185, 129, 0.35);">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="text-white fw-bold">
+                                <i class="bi bi-sliders text-success me-1"></i> Backend Auto-Fit Calibration
+                            </span>
+                            <span class="badge bg-success text-white px-2 py-1" style="font-size: 0.75rem;">AUTOMATIC F1 OPTIMIZATION</span>
+                        </div>
+                        <p class="text-white small mb-2" style="color: #f4f4f6 !important;">
+                            The backend dynamically evaluates pavement surface luminance variance and local texture entropy to calibrate the optimal detection threshold per frame.
+                        </p>
+                        
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="claheToggle" name="use_clahe" value="true" checked>
+                            <label class="form-check-label text-white small fw-bold" for="claheToggle">
+                                CLAHE Shadow & Glare Equalization in LAB Color Space <span class="badge bg-warning text-dark ms-1">Active</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Inspection Button -->
+                    <button type="submit" class="btn-cyber-primary w-100 justify-content-center py-3 fs-5 fw-bold" id="btnSubmitUpload">
+                        <i class="bi bi-play-circle-fill me-2"></i> Run AI Road Inspection
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Upload Controller Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const uploadForm = document.getElementById('uploadForm');
+    const imageFileInput = document.getElementById('imageFileInput');
+    const dropArea = document.getElementById('dropArea');
+    const selectedFileName = document.getElementById('selectedFileName');
+    const sampleInput = document.getElementById('sampleInput');
+    const sampleButtons = document.querySelectorAll('.sample-btn');
+    const btnSubmitUpload = document.getElementById('btnSubmitUpload');
+    const graphicLoadingOverlay = document.getElementById('graphicLoadingOverlay');
+
+    const imagePreview = document.getElementById('imagePreview');
+    const previewPlaceholder = document.getElementById('previewPlaceholder');
+
+    // Drag and drop events
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropArea.style.borderColor = 'var(--neon-emerald)';
+            dropArea.style.background = 'rgba(16, 185, 129, 0.12)';
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropArea.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+            dropArea.style.background = 'rgba(23, 23, 29, 0.7)';
+        }, false);
+    });
+
+    dropArea.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+            imageFileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+
+    // File input change
+    imageFileInput.addEventListener('change', function () {
+        if (this.files.length > 0) {
+            handleFileSelect(this.files[0]);
+        }
+    });
+
+    function handleFileSelect(file) {
+        selectedFileName.textContent = file.name;
+        selectedFileName.className = 'badge bg-success text-white py-2 px-3';
+        sampleInput.value = '';
+        sampleButtons.forEach(b => b.classList.remove('active', 'btn-success'));
+
+        // Show local preview
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            imagePreview.src = e.target.result;
+            imagePreview.classList.remove('d-none');
+            previewPlaceholder.classList.add('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Benchmark sample buttons
+    sampleButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const sampleName = this.dataset.sample;
+            sampleButtons.forEach(b => b.classList.remove('active', 'btn-success'));
+            this.classList.add('active', 'btn-success');
+            sampleInput.value = sampleName;
+            imageFileInput.value = '';
+            selectedFileName.textContent = `Sample: ${sampleName}`;
+            selectedFileName.className = 'badge bg-success text-white py-2 px-3';
+
+            // Show sample preview
+            imagePreview.src = `/static/samples/${sampleName}`;
+            imagePreview.classList.remove('d-none');
+            previewPlaceholder.classList.add('d-none');
+        });
+    });
+
+    // Auto-select first sample for immediate testing convenience
+    if (sampleButtons.length > 0) {
+        sampleButtons[0].click();
+    }
+
+    // Form submission
+    uploadForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const hasFile = imageFileInput.files && imageFileInput.files.length > 0;
+        const hasSample = !!sampleInput.value;
+
+        if (!hasFile && !hasSample) {
+            alert('Please select an image file or choose a benchmark sample.');
+            return;
+        }
+
+        const formData = new FormData(uploadForm);
+        formData.set('conf_threshold', 'auto');
+
+        startGraphicLoading();
+
+        fetch('/api/predict', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                // Ensure graphic animation displays for 1 second for user feedback, then navigate to result.html
+                setTimeout(() => {
+                    window.location.href = data.result_url || `/result/${data.inspection_id}`;
+                }, 1000);
+            } else {
+                stopGraphicLoading();
+                alert('Detection Error: ' + (data.error || 'Failed to analyze road image'));
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            stopGraphicLoading();
+            alert('Server communication error occurred during prediction.');
+        });
+    });
+
+    let stepTimer = null;
+    function startGraphicLoading() {
+        btnSubmitUpload.disabled = true;
+        graphicLoadingOverlay.classList.remove('d-none');
+
+        const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+        let currentStep = 0;
+        steps.forEach(id => {
+            const el = document.getElementById(id);
+            el.className = 'loading-step-item';
+            el.querySelector('i').className = 'bi bi-circle';
+        });
+
+        document.getElementById(steps[0]).className = 'loading-step-item active';
+        document.getElementById(steps[0]).querySelector('i').className = 'bi bi-arrow-right-circle-fill text-success';
+
+        stepTimer = setInterval(() => {
+            currentStep++;
+            if (currentStep < steps.length) {
+                const prev = document.getElementById(steps[currentStep - 1]);
+                prev.className = 'loading-step-item';
+                prev.querySelector('i').className = 'bi bi-check-circle-fill text-success';
+
+                const curr = document.getElementById(steps[currentStep]);
+                curr.className = 'loading-step-item active';
+                curr.querySelector('i').className = 'bi bi-arrow-right-circle-fill text-success';
+            }
+        }, 220);
+    }
+
+    function stopGraphicLoading() {
+        btnSubmitUpload.disabled = false;
+        clearInterval(stepTimer);
+        graphicLoadingOverlay.classList.add('d-none');
+    }
+});
+</script>
+{% endblock %}

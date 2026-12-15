@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Inspection Findings - {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Top Action & Navigation Banner -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="cyber-badge cyber-badge-emerald mb-1">
+                <i class="bi bi-shield-check"></i> Deep Learning Verification
+            </span>
+            <h2 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                Inspection Findings & Distress Diagnostics
+            </h2>
+            <p class="text-white small mb-0 opacity-100" style="color: #f4f4f6 !important;">
+                Audit Record ID: <span class="badge bg-dark border border-secondary text-white">RDD-2026-{{ "%04d"|format(inspection.id) }}</span> &bull; 
+                Timestamp: <span class="text-white">{{ inspection.created_at }}</span> &bull; 
+                Source: <span class="text-white">{{ inspection.filename }}</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('download_report', inspection_id=inspection.id) }}" class="btn btn-danger py-2 px-3 text-decoration-none fw-bold shadow-lg" id="btnDownloadPdfTop" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; border-color: #f87171 !important;">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download PDF Report
+            </a>
+            <a href="{{ url_for('upload_image') }}" class="btn-cyber-primary py-2 px-3 text-decoration-none">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i> Inspect Another Image
+            </a>
+            <a href="{{ url_for('live_camera') }}" class="btn btn-cyber-secondary py-2 px-3 text-decoration-none">
+                <i class="bi bi-camera-video-fill me-1"></i> Live Web Camera
+            </a>
+        </div>
+    </div>
+
+    <!-- Severity Banner -->
+    <div class="glass-card p-4 mb-4" style="border-left: 6px solid {% if 'CRITICAL' in inspection.severity %}#ef4444{% elif 'HIGH' in inspection.severity %}#f59e0b{% elif 'MODERATE' in inspection.severity %}#a855f7{% else %}#10b981{% endif %};">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="cyber-badge {% if 'CRITICAL' in inspection.severity %}cyber-badge-red{% elif 'HIGH' in inspection.severity %}cyber-badge-amber{% elif 'MODERATE' in inspection.severity %}cyber-badge-purple{% else %}cyber-badge-emerald{% endif %} fs-6">
+                        {{ inspection.severity }}
+                    </span>
+                    <span class="text-white fw-bold fs-5">
+                        {{ inspection.total_damages }} Total Defect{% if inspection.total_damages != 1 %}s{% endif %} Detected
+                    </span>
+                </div>
+                <p class="text-white small mb-0" style="font-size: 0.95rem; color: #f4f4f6 !important;">
+                    {{ inspection.recommendation }}
+                </p>
+            </div>
+            <div class="d-flex gap-3 text-center">
+                <div class="p-2 px-3 rounded-3" style="background: #17171d; border: 1px solid rgba(255, 255, 255, 0.12);">
+                    <small class="text-white d-block" style="font-size: 0.75rem; color: #cbd5e1 !important;">MAX CONFIDENCE</small>
+                    <span class="fs-4 fw-bold text-success">{{ (inspection.highest_conf * 100)|round(1) }}%</span>
+                </div>
+                <div class="p-2 px-3 rounded-3" style="background: #17171d; border: 1px solid rgba(255, 255, 255, 0.12);">
+                    <small class="text-white d-block" style="font-size: 0.75rem; color: #cbd5e1 !important;">DEFECT COUNT</small>
+                    <span class="fs-4 fw-bold text-white">{{ inspection.total_damages }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- High-Resolution Pavement Inspection Imagery Comparison -->
+    <div class="row g-4 mb-4">
+        <!-- Original Surface Image -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                        <i class="bi bi-image text-white me-2"></i>Original Pavement Surface
+                    </h5>
+                    <span class="badge bg-dark border border-secondary text-white">Input Capture</span>
+                </div>
+                <p class="text-white small mb-3" style="color: #e4e4e7 !important;">
+                    Unprocessed optical asphalt capture from vehicle camera or mobile imaging sensor.
+                </p>
+                <div class="text-center p-2 rounded-3 flex-grow-1 d-flex align-items-center justify-content-center" style="background: #14141a; border: 1px solid rgba(255, 255, 255, 0.12); min-height: 380px;">
+                    <img src="/{{ inspection.input_image }}" class="img-fluid rounded shadow" alt="Original Pavement" style="max-height: 440px; width: auto; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Annotated Overlay -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column" style="border: 1px solid rgba(16, 185, 129, 0.45);">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                        <i class="bi bi-bounding-box text-success me-2"></i>AI Detection Overlay
+                    </h5>
+                    <span class="cyber-badge cyber-badge-emerald">High-Precision Neural Localization</span>
+                </div>
+                <p class="text-white small mb-3" style="color: #e4e4e7 !important;">
+                    Bounding boxes with confidence badges and distress classification overlay.
+                </p>
+                <div class="text-center p-2 rounded-3 flex-grow-1 d-flex align-items-center justify-content-center" style="background: #14141a; border: 1px solid rgba(16, 185, 129, 0.35); min-height: 380px;">
+                    <img src="/{{ inspection.output_image }}" class="img-fluid rounded shadow" alt="AI Annotated Overlay" style="max-height: 440px; width: auto; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Defect Breakdown by Category Pills -->
+    <div class="glass-card p-4 mb-4">
+        <h5 class="fw-bold text-white mb-3" style="font-family: var(--font-heading);">
+            <i class="bi bi-tags-fill text-success me-2"></i>Quantified Defect Counts by Category
+        </h5>
+        <div class="row g-3">
+            <!-- Class 0 -->
+            <div class="col-md col-6">
+                <div class="p-3 rounded-3 text-center" style="background: rgba(26, 17, 50, 0.95); border-top: 3px solid #A855F7; border: 1px solid rgba(168, 85, 247, 0.35);">
+                    <span class="badge mb-2" style="background: rgba(168, 85, 247, 0.25); color: #e879f9; border: 1px solid #A855F7;">Class 0: Alligator</span>
+                    <h3 class="fw-bold text-white mb-0">{{ damage_counts.get('Alligator', 0) }}</h3>
+                    <small class="d-block" style="font-size: 0.75rem; color: #f3e8ff !important;">Fatigue mesh</small>
+                </div>
+            </div>
+            <!-- Class 1 -->
+            <div class="col-md col-6">
+                <div class="p-3 rounded-3 text-center" style="background: rgba(26, 17, 50, 0.95); border-top: 3px solid #06B6D4; border: 1px solid rgba(6, 182, 212, 0.35);">
+                    <span class="badge mb-2" style="background: rgba(6, 182, 212, 0.25); color: #22d3ee; border: 1px solid #06B6D4;">Class 1: Block</span>
+                    <h3 class="fw-bold text-white mb-0">{{ damage_counts.get('Block', 0) }}</h3>
+                    <small class="d-block" style="font-size: 0.75rem; color: #f3e8ff !important;">Rectangular cracks</small>
+                </div>
+            </div>
+            <!-- Class 2 -->
+            <div class="col-md col-6">
+                <div class="p-3 rounded-3 text-center" style="background: rgba(26, 17, 50, 0.95); border-top: 3px solid #10B981; border: 1px solid rgba(16, 185, 129, 0.35);">
+                    <span class="badge mb-2" style="background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid #10B981;">Class 2: Longitudinal</span>
+                    <h3 class="fw-bold text-white mb-0">{{ damage_counts.get('Longitudinal', 0) }}</h3>
+                    <small class="d-block" style="font-size: 0.75rem; color: #f3e8ff !important;">Parallel fissures</small>
+                </div>
+            </div>
+            <!-- Class 3 -->
+            <div class="col-md col-6">
+                <div class="p-3 rounded-3 text-center" style="background: rgba(26, 17, 50, 0.95); border-top: 3px solid #F59E0B; border: 1px solid rgba(245, 158, 11, 0.35);">
+                    <span class="badge mb-2" style="background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid #F59E0B;">Class 3: Transversal</span>
+                    <h3 class="fw-bold text-white mb-0">{{ damage_counts.get('Transversal', 0) }}</h3>
+                    <small class="d-block" style="font-size: 0.75rem; color: #f3e8ff !important;">Cross fissures</small>
+                </div>
+            </div>
+            <!-- Class 4 -->
+            <div class="col-md col-6">
+                <div class="p-3 rounded-3 text-center" style="background: rgba(26, 17, 50, 0.95); border-top: 3px solid #EF4444; border: 1px solid rgba(239, 68, 68, 0.35);">
+                    <span class="badge mb-2" style="background: rgba(239, 68, 68, 0.25); color: #f87171; border: 1px solid #EF4444;">Class 4: Pot Hole</span>
+                    <h3 class="fw-bold text-white mb-0">{{ damage_counts.get('Pot Hole', 0) }}</h3>
+                    <small class="d-block" style="font-size: 0.75rem; color: #f3e8ff !important;">Cavities & pits</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Detections Table -->
+    <div class="glass-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-white mb-0" style="font-family: var(--font-heading);">
+                <i class="bi bi-list-check text-success me-2"></i>Bounding Box Localization Telemetry
+            </h5>
+            <span class="badge bg-dark border border-secondary text-white">{{ detections|length }} Identified Regions</span>
+        </div>
+        <p class="text-white small mb-3" style="color: #e4e4e7 !important;">
+            Pixel-level bounding coordinates `[x1, y1, x2, y2]` and individual detection certainty for structural assessment.
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr class="text-white" style="border-bottom: 2px solid rgba(255, 255, 255, 0.15);">
+                        <th>#</th>
+                        <th>Distress Classification</th>
+                        <th>Confidence Score</th>
+                        <th>Bounding Box Coordinates [x1, y1, x2, y2]</th>
+                        <th>Severity Impact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if detections %}
+                        {% for d in detections %}
+                            <tr>
+                                <td class="text-white fw-bold">{{ loop.index }}</td>
+                                <td>
+                                    <span class="badge" style="background: {{ d.color_hex }}25; color: {{ d.color_hex }}; border: 1px solid {{ d.color_hex }}; font-size: 0.85rem;">
+                                        {{ d.class_name }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 6px; width: 80px; background: #23232c;">
+                                            <div class="progress-bar" style="width: {{ d.confidence_pct }}%; background: {{ d.color_hex }};"></div>
+                                        </div>
+                                        <span class="fw-bold text-white">{{ d.confidence_pct }}%</span>
+                                    </div>
+                                </td>
+                                <td class="text-white" style="font-family: monospace; font-size: 0.85rem; color: #f4f4f6 !important;">
+                                    [{{ d.bbox|join(', ') }}]
+                                </td>
+                                <td>
+                                    {% if d.class_name == 'Pot Hole' %}
+                                        <span class="badge bg-danger text-white">Critical Cavity</span>
+                                    {% elif d.class_name == 'Alligator' %}
+                                        <span class="badge text-white" style="background: #a855f7;">High Fatigue</span>
+                                    {% elif d.class_name == 'Block' %}
+                                        <span class="badge bg-info text-dark">Thermal Grid</span>
+                                    {% else %}
+                                        <span class="badge bg-success text-white">Surface Fissure</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-white" style="color: #f4f4f6 !important;">
+                                <i class="bi bi-shield-check text-success display-6 d-block mb-2"></i>
+                                Surface clear: No defects detected at the current operational threshold.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bottom Action Navigation -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3">
+        <a href="{{ url_for('download_report', inspection_id=inspection.id) }}" class="btn btn-danger py-2 px-4 text-decoration-none fw-bold fs-6 shadow-lg" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; border-color: #f87171 !important;">
+            <i class="bi bi-file-earmark-pdf-fill me-2"></i> Download Official PDF Audit Report
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('upload_image') }}" class="btn-cyber-primary py-2 px-3 text-decoration-none">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i> Inspect Another Image
+            </a>
+            <a href="{{ url_for('live_camera') }}" class="btn btn-cyber-secondary py-2 px-3 text-decoration-none">
+                <i class="bi bi-camera-video-fill me-1"></i> Live Web Camera Scanner
+            </a>
+            <a href="{{ url_for('performance') }}" class="btn btn-outline-secondary text-white py-2 px-3 text-decoration-none">
+                <i class="bi bi-speedometer2 me-1"></i> View Model Performance
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

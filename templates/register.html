@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Register - {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="glass-card p-4 p-md-5 w-100" style="max-width: 500px; border-color: rgba(16, 185, 129, 0.45);">
+        <div class="glass-card-glow"></div>
+
+        <div class="text-center mb-4">
+            <span class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.45);">
+                <i class="bi bi-person-plus-fill text-success fs-3"></i>
+            </span>
+            <h3 class="fw-bold text-white mb-1" style="font-family: var(--font-heading);">Create Account</h3>
+            <p class="text-dim small">Register as a certified road inspection operator</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="mb-3">
+                <label class="form-label text-white small fw-bold">Inspector Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-success">
+                        <i class="bi bi-person-badge"></i>
+                    </span>
+                    <input type="text" name="username" class="form-control cyber-input" placeholder="e.g. john_inspector" required autofocus>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label text-white small fw-bold">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-success">
+                        <i class="bi bi-envelope-fill"></i>
+                    </span>
+                    <input type="email" name="email" class="form-control cyber-input" placeholder="inspector@agency.gov" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label text-white small fw-bold">Password (min 6 characters)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-success">
+                        <i class="bi bi-lock-fill"></i>
+                    </span>
+                    <input type="password" id="regPassword" name="password" class="form-control cyber-input" placeholder="••••••••" minlength="6" required>
+                    <button class="btn btn-outline-secondary border-secondary text-dim" type="button" onclick="togglePasswordVisibility('regPassword', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label text-white small fw-bold">Confirm Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-success">
+                        <i class="bi bi-shield-check"></i>
+                    </span>
+                    <input type="password" id="regConfirmPassword" name="confirm_password" class="form-control cyber-input" placeholder="••••••••" minlength="6" required>
+                    <button class="btn btn-outline-secondary border-secondary text-dim" type="button" onclick="togglePasswordVisibility('regConfirmPassword', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-cyber-primary w-100 justify-content-center py-2 mb-3">
+                <i class="bi bi-check-circle-fill"></i> Complete Registration
+            </button>
+        </form>
+
+        <div class="text-center pt-2 border-top border-secondary border-opacity-25">
+            <span class="text-dim small">Already registered?</span>
+            <a href="{{ url_for('login') }}" class="text-success fw-bold small text-decoration-none ms-1">Sign In</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+</script>
+{% endblock %}
