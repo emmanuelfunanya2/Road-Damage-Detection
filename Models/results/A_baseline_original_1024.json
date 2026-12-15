@@ -1,0 +1,96 @@
+{
+  "experiment": "A_baseline",
+  "split_mode": "original",
+  "imgsz": 1024,
+  "epochs_planned": 50,
+  "clahe": false,
+  "synth": false,
+  "ultra_val": {
+    "map50": 0.4206672272819332,
+    "map": 0.2530973374651092,
+    "precision": 0.6480495279245152,
+    "recall": 0.38688624544674954,
+    "per_class_ap": {
+      "Alligator": 0.3268737508925363,
+      "Block": 0.12755847199113426,
+      "Longitudinal": 0.42717907240419156,
+      "Transversal": 0.38222539203768374,
+      "Pot Hole": 0.00165
+    },
+    "per_class_ap50": {
+      "Alligator": 0.6140139807324612,
+      "Block": 0.17104391100702576,
+      "Longitudinal": 0.6575969278577735,
+      "Transversal": 0.6441813168124051,
+      "Pot Hole": 0.0165
+    },
+    "ms_per_image": 95.49491127779675,
+    "fps": 10.47176217684499,
+    "instances": {
+      "Alligator": 64,
+      "Block": 12,
+      "Longitudinal": 522,
+      "Transversal": 487,
+      "Pot Hole": 2
+    }
+  },
+  "ultra_test": {
+    "map50": 0.5177068299095802,
+    "map": 0.30388782756490035,
+    "precision": 0.5440274590909435,
+    "recall": 0.6162682984502305,
+    "per_class_ap": {
+      "Alligator": 0.12860949008447078,
+      "Block": 0.2653333333333333,
+      "Longitudinal": 0.44901351060819017,
+      "Transversal": 0.37259497623360716,
+      "Pot Hole": null
+    },
+    "per_class_ap50": {
+      "Alligator": 0.4182926829268293,
+      "Block": 0.33166666666666667,
+      "Longitudinal": 0.6851869831073559,
+      "Transversal": 0.6356809869374687,
+      "Pot Hole": null
+    },
+    "ms_per_image": 94.1105791167354,
+    "fps": 10.625797964324429,
+    "instances": {
+      "Alligator": 6,
+      "Block": 1,
+      "Longitudinal": 368,
+      "Transversal": 268,
+      "Pot Hole": 0
+    }
+  },
+  "coco_test_plain": {
+    "map": 0.2560984492301941,
+    "map50": 0.48100483417510986,
+    "map75": 0.23086664080619812,
+    "map_small": 0.0,
+    "map_medium": 0.12966108322143555,
+    "map_large": 0.26616421341896057,
+    "per_class_map": {
+      "Alligator": 0.14856912195682526,
+      "Block": 0.20000000298023224,
+      "Longitudinal": 0.34615451097488403,
+      "Transversal": 0.32967010140419006,
+      "Pot Hole": null
+    }
+  },
+  "coco_test_sahi": {
+    "map": 0.19293853640556335,
+    "map50": 0.3682138919830322,
+    "map75": 0.17209136486053467,
+    "map_small": 0.0,
+    "map_medium": 0.05527922883629799,
+    "map_large": 0.20116612315177917,
+    "per_class_map": {
+      "Alligator": 0.09364503622055054,
+      "Block": 0.20000000298023224,
+      "Longitudinal": 0.24965214729309082,
+      "Transversal": 0.2284569889307022,
+      "Pot Hole": null
+    }
+  }
+}
